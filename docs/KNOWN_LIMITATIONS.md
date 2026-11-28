@@ -1,0 +1,18 @@
+# Known limitations
+
+| Area | Current behavior |
+|---|---|
+| Qualification | Detection of NetBird 0.78.2 was verified on Windows 10 Pro x64 build 19045. A separate Windows PC with NetBird 0.78.1 and driver 1.3.0.0 verified SCM startup and HTTPS/IPv4 Exclude. Additional scenarios and the full installation lifecycle remain in the test matrix |
+| Modes | Exclude is available. The driver ABI supports inheritance and has no separate inheritance switch or Include mode. Profile changes take effect at the next activation |
+| VPN disconnects and failures | On orderly deactivation, the driver resets and normal Windows and NetBird routing resumes. Direct egress is permitted on VPN loss. A kill switch is not implemented. After a process crash, policy can remain active until restart |
+| Interfaces | Selection requires an active Ethernet or Wi-Fi adapter marked as hardware, a route through its gateway, and an exact match for the NetBird address. A test VM needs an adapter that Windows classifies accordingly. Equal metrics require manual GUID selection. PPP, netstack, and non-default daemon pipe addresses are outside the tested configurations |
+| IPv4 and IPv6 | Each IP family requires a confirmed Exit Node and physical egress to support Exclude. A family with a known tunnel address but no usable exclusion receives `block_tunnel` for excluded applications. This can affect private addresses in that family. A family without a matched tunnel address uses normal Windows routing through `system_routing`. Verify the resulting traffic path on the target system |
+| Private destinations | The driver applies process exclusions and lacks per-executable NetBird CIDR exceptions. Test access to allowed mesh, domain-routed, and LAN resources. Private connectivity under Exclude remains unverified |
+| DNS and UDP | The Windows DNS Client service typically owns system resolver traffic, so app-level exclusions do not cover its lookups. Application DoH and QUIC need measurement. The driver also has limitations with unbound UDP loopback and multicast |
+| Dual-stack Java sockets with `block_tunnel` | Excluded apps using a dual-stack JVM can get a socket permission error even when connecting to an IPv4 peer. This was reproduced with Zulu Java 25 on Windows with IPv6 in the tunnel and no physical IPv6 gateway. A TLS probe to the same fixed IPv4 endpoint passed with `-Djava.net.preferIPv4Stack=true`. If affected, add this JVM argument only for the specific application and restart it. That JVM will then only reach IPv4 peers. [Java networking properties](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/net/doc-files/net-properties.html) |
+| VPN conflicts | The standard Mullvad registration blocks setup, and another loaded driver can own the same exclusive device. A more specific route or another product's WFP filter can change the path for a specific destination even when the NetBird `/1` pair is valid |
+| Executable paths | Rules support existing local PE files on a fixed volume. UNC paths, system EXEs, control components, and files with multiple hard links are rejected. If an update moves an EXE, add its new path. App Paths discovery covers applications that register an executable |
+| Desktop app and distribution | The Wails/React desktop app includes the dashboard, rules, themes, adapters, and diagnostics. The system tray, native EXE icons, automatic reactivation, and a user installer are pending. PowerShell build and installation scripts are available |
+
+Upstream documents socket binding, DNS, multicast, and existing connections in detail. [Driver limitations](https://github.com/mullvad/win-split-tunnel/tree/0a0eb97f67d1dbcb3d08bda66d3b24f465d95475#limitations)
+

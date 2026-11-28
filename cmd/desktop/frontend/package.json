@@ -1,0 +1,17 @@
+{
+  "name": "nbst-desktop",
+  "private": true,
+  "scripts": {
+    "build": "tsc --noEmit && esbuild src/main.tsx --bundle --minify --target=chrome100 --outdir=dist --entry-names=app --define:process.env.NODE_ENV=\"'production'\" && node build.mjs"
+  },
+  "dependencies": {
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  }
+}
